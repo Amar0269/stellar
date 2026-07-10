@@ -10,6 +10,8 @@ const ComplaintSchema = new mongoose.Schema(
         userName: {
             type: String,
             required: true,
+            trim: true,
+            maxlength: 100,
         },
         role: {
             type: String,
@@ -18,10 +20,14 @@ const ComplaintSchema = new mongoose.Schema(
         roomNumber: {
             type: String,
             default: '',
+            trim: true,
+            maxlength: 20,
         },
         hostelNumber: {
             type: String,
             default: '',
+            trim: true,
+            maxlength: 50,
         },
         complaintType: {
             type: String,
@@ -31,10 +37,14 @@ const ComplaintSchema = new mongoose.Schema(
         subject: {
             type: String,
             required: true,
+            trim: true,
+            maxlength: 200,
         },
         description: {
             type: String,
             required: true,
+            trim: true,
+            maxlength: 2000,
         },
 
         /**
@@ -56,11 +66,15 @@ const ComplaintSchema = new mongoose.Schema(
         rejectionMessage: {
             type: String,
             default: '',
+            trim: true,
+            maxlength: 500,
         },
 
         department: {
             type: String,
             default: '',
+            trim: true,
+            maxlength: 100,
         },
         assignedToRole: {
             type: String,

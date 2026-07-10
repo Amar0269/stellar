@@ -2,17 +2,15 @@
 import { initializeApp } from "firebase/app";
 import { getDatabase } from "firebase/database";
 
-
 const firebaseDustbinConfig = {
-  apiKey: "AIzaSyBH8J58k1Dz2gYBwPrOiIY2GiJ--sKG8xo",
-  authDomain: "smart-campus-dustbin-5f615.firebaseapp.com",
-  databaseURL: "https://smart-campus-dustbin-5f615-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "smart-campus-dustbin-5f615",
-  storageBucket: "smart-campus-dustbin-5f615.firebasestorage.app",
-  messagingSenderId: "983607415177",
-  appId: "1:983607415177:web:8e1a08bdfcbdb328379158"
+  apiKey: import.meta.env.VITE_FIREBASE_DUSTBIN_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_DUSTBIN_AUTH_DOMAIN,
+  databaseURL: import.meta.env.VITE_FIREBASE_DUSTBIN_DATABASE_URL,
+  projectId: import.meta.env.VITE_FIREBASE_DUSTBIN_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_DUSTBIN_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_DUSTBIN_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_DUSTBIN_APP_ID,
 };
-
 
 const appDustbin = initializeApp(firebaseDustbinConfig, "dustbin");
 

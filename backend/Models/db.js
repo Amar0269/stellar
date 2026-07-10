@@ -3,7 +3,7 @@ const mongoose=require('mongoose');
 
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("MongoDB Connected"))
-  .catch(err => console.log("❌ Error:", err));
-
-
-
+  .catch(err => {
+    console.error("❌ Auth DB connection failed:", err.message);
+    process.exit(1);
+  });
