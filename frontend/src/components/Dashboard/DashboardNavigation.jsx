@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { handleSuccess } from '../../util';
 
@@ -63,6 +63,7 @@ const baseNavItems = [
   { label: 'Humidity',    path: '/dashboard/humidity',    icon: Icons.Humidity },
   { label: 'Dustbin',     path: '/dashboard/dustbin',     icon: Icons.Dustbin },
   { label: 'Complaints',  path: '/dashboard/complaints',  icon: Icons.Complaints },
+  { label: 'Alerts',      path: '/dashboard/alerts',      icon: Icons.Gas },
 ];
 
 function DashboardNavigation({ collapsed, onToggle }) {
@@ -70,7 +71,7 @@ function DashboardNavigation({ collapsed, onToggle }) {
   const role = localStorage.getItem('role') || '';
 
   const navItems = role === 'admin'
-    ? [...baseNavItems, { label: 'Admin Panel', path: '/dashboard/admin', icon: Icons.AdminPanel }]
+    ? [...baseNavItems, { label: 'Devices', path: '/dashboard/devices', icon: Icons.AdminPanel }, { label: 'Admin Panel', path: '/dashboard/admin', icon: Icons.AdminPanel }]
     : baseNavItems;
 
   const handleLogout = () => {

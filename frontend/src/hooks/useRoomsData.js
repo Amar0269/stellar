@@ -1,54 +1,53 @@
-import { useState, useEffect } from 'react';
-import { ref, onValue } from 'firebase/database';
+import { useEffect, useState } from 'react';
 
-/**
- * Attaches a single real-time Firebase listener to `rooms/` on the given db.
- *
- * @param {import('firebase/database').Database} db
- *   Pass `dbMain` for temperature/gas/humidity, or `dbDustbin` for dustbin.
- *
- * Firebase shape expected:
- *   rooms → {
- *     "204": { temperature, gas, humidity, updatedAt },   ← Main DB
- *     "204": { dustbin, updatedAt },                      ← Dustbin DB
- *   }
- *
- * Returns:
- *   rooms  – raw rooms object keyed by roomId  { "204": {...}, "205": {...} }
- *   error  – string | null
- *
- * Adding a new roomId in Firebase will automatically surface
- * a new entry in the returned `rooms` object → a new RoomCard renders.
- */
-function useRoomsData(db) {
+const API = import.meta.env.VITE_API_URL || 'http://localhost:8080';
+
+/** Polls the backend device registry, which is shared by virtual and real ESP32s. */
+function useRoomsData() {
   const [rooms, setRooms] = useState({});
+  const [devices, setDevices] = useState([]);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!db) return;
+    let active = true;
+    const load = async () => {
+      try {
+        const response = await fetch(`${API}/api/data/overview`, {
+          headers: { Authorization: `Bearer ${localStorage.getItem('token') || ''}` },
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message || 'Unable to load IoT data.');
+        if (!active) return;
 
-    const roomsRef = ref(db, 'rooms');
-
-    const unsubscribe = onValue(
-      roomsRef,
-      (snapshot) => {
-        if (!snapshot.exists()) {
-          setRooms({});
-          return;
+        const nextRooms = {};
+        for (const device of result.devices || []) {
+          const room = nextRooms[device.roomId] ||= { devices: [] };
+          room.devices.push({ deviceId: device.deviceId, online: device.online, lastSeen: device.lastSeen, isSimulation: device.isSimulation });
+          room.isOnline = room.isOnline || device.online;
+          for (const [type, reading] of Object.entries(device.readings || {})) {
+            if (room[type] === undefined || new Date(reading.timestamp) > new Date(room.updatedAt)) {
+              room[type] = reading.value;
+              room.updatedAt = reading.timestamp;
+            }
+          }
+          for (const type of device.sensors || []) {
+            room[`${type}Threshold`] = device.thresholds?.[type];
+          }
         }
-        setRooms(snapshot.val());   // keep the full object — pages filter per-sensor
+        setRooms(nextRooms);
+        setDevices(result.devices || []);
         setError(null);
-      },
-      (err) => {
-        console.error('Firebase read error:', err);
-        setError('Unable to connect to Firebase.');
+      } catch (err) {
+        if (active) setError(err.message || 'Unable to connect to the IoT service.');
       }
-    );
+    };
 
-    return () => unsubscribe();   // unsubscribe on unmount
-  }, [db]);
+    load();
+    const timer = setInterval(load, 5000);
+    return () => { active = false; clearInterval(timer); };
+  }, []);
 
-  return { rooms, error };
+  return { rooms, devices, error };
 }
 
 export default useRoomsData;

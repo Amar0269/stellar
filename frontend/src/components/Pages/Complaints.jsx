@@ -266,9 +266,17 @@ function Complaints() {
     const [loading,    setLoading]    = useState(true);
     const [submitting, setSubmitting] = useState(false);
 
-    const [form, setForm] = useState({
-        subject: '', description: '', roomNumber: '',
-        hostelNumber: '', complaintType: '', department: '',
+    const [form, setForm] = useState(() => {
+        const params = new URLSearchParams(window.location.search);
+        return {
+            subject: params.get('subject') || '',
+            description: params.get('description') || '',
+            roomNumber: params.get('roomNumber') || '',
+            hostelNumber: '',
+            complaintType: params.has('subject') ? 'Other' : '',
+            department: '',
+            alertId: params.get('alertId') || '',
+        };
     });
 
     // ── Fetch ────────────────────────────────────────────────────────────────
@@ -295,6 +303,9 @@ function Complaints() {
     useEffect(() => {
         const role = localStorage.getItem('role') || 'student';
         setUserRole(role);
+        if (role === 'classRepresentative' && new URLSearchParams(window.location.search).has('alertId')) {
+            setForm((current) => ({ ...current, complaintType: 'Academic' }));
+        }
         fetchComplaints();
         const interval = setInterval(() => fetchComplaints(true), POLL_INTERVAL);
         return () => clearInterval(interval);
@@ -329,7 +340,7 @@ function Complaints() {
         }
 
         const payload = userRole === 'labAssistant'
-            ? { subject: form.subject, description: form.description, department: form.department, complaintType: 'Academic' }
+            ? { subject: form.subject, description: form.description, department: form.department, complaintType: 'Academic', roomNumber: form.roomNumber, alertId: form.alertId }
             : form;
 
         setSubmitting(true);
@@ -343,7 +354,7 @@ function Complaints() {
             const data = await res.json();
             if (data.success) {
                 handleSuccess('Complaint submitted!');
-                setForm({ subject: '', description: '', roomNumber: '', hostelNumber: '', complaintType: '', department: '' });
+                setForm({ subject: '', description: '', roomNumber: '', hostelNumber: '', complaintType: '', department: '', alertId: '' });
                 fetchComplaints();
             } else {
                 handleError(data.message);

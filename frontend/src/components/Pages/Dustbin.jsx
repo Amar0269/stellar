@@ -1,10 +1,10 @@
 import React from 'react';
-import { dbDustbin } from '../../firebaseDustbin';
 import useRoomsData from '../../hooks/useRoomsData';
 import RoomGrid from '../Dashboard/RoomGrid';
+import SensorHistory from '../Dashboard/SensorHistory';
 
 function Dustbin() {
-  const { rooms, error } = useRoomsData(dbDustbin);
+  const { rooms, error } = useRoomsData();
 
   return (
     <div className="max-w-4xl">
@@ -21,6 +21,7 @@ function Dustbin() {
       </div>
 
       <RoomGrid rooms={rooms} sensor="dustbin" unit="%" error={error} />
+      <SensorHistory type="dustbin" unit="%" />
     </div>
   );
 }

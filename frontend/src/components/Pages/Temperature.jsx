@@ -1,10 +1,10 @@
 import React from 'react';
-import { dbMain } from '../../firebaseMain';
 import useRoomsData from '../../hooks/useRoomsData';
 import RoomGrid from '../Dashboard/RoomGrid';
+import SensorHistory from '../Dashboard/SensorHistory';
 
 function Temperature() {
-  const { rooms, error } = useRoomsData(dbMain);
+  const { rooms, error } = useRoomsData();
 
   return (
     <div className="max-w-4xl">
@@ -21,6 +21,7 @@ function Temperature() {
       </div>
 
       <RoomGrid rooms={rooms} sensor="temperature" unit="°C" error={error} />
+      <SensorHistory type="temperature" unit="°C" />
     </div>
   );
 }

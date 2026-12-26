@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import useRoomsData from '../../hooks/useRoomsData';
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
 const Icons = {
@@ -131,13 +132,25 @@ function SectionHeading({ title, subtitle }) {
 
 // ── Main Dashboard ────────────────────────────────────────────────────────────
 function Dashboard() {
-  const [loggedInUser, setLoggedInUser] = useState('');
-  const [role, setRole] = useState('');
+  const loggedInUser = localStorage.getItem('loggedInUser');
+  const role = localStorage.getItem('role') || 'student';
+  const [activeAlertCount, setActiveAlertCount] = useState(0);
+  const { devices } = useRoomsData();
   const navigate = useNavigate();
 
   useEffect(() => {
-    setLoggedInUser(localStorage.getItem('loggedInUser'));
-    setRole(localStorage.getItem('role') || 'student');
+    const load = async () => {
+      try {
+        const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8080'}/api/data/alerts`, {
+          headers: { Authorization: `Bearer ${localStorage.getItem('token') || ''}` },
+        });
+        const result = await response.json();
+        if (result.success) setActiveAlertCount(result.alerts.filter((alert) => alert.status === 'active').length);
+      } catch { /* overview cards remain useful when alerts are unavailable */ }
+    };
+    load();
+    const timer = setInterval(load, 15000);
+    return () => clearInterval(timer);
   }, []);
 
   return (
@@ -158,6 +171,15 @@ function Dashboard() {
         <p className="text-sm text-gray-400 mt-1.5">
           Here is an overview of all Stellar campus systems.
         </p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          { label: 'Registered devices', value: devices.length },
+          { label: 'Online now', value: devices.filter((device) => device.online).length },
+          { label: 'Active alerts', value: activeAlertCount },
+          { label: 'Rooms monitored', value: new Set(devices.map((device) => device.roomId)).size },
+        ].map((stat) => <div key={stat.label} className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs text-gray-400">{stat.label}</p><p className="mt-1 text-2xl font-black text-gray-800">{stat.value}</p></div>)}
       </div>
 
       {/* ── IoT Monitoring ───────────────────────────────── */}

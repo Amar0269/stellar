@@ -70,7 +70,7 @@ const buildInitialVisibleRoles = (complaintType) => {
 // ─────────────────────────────────────────────────────────────────────────────
 const createComplaint = async (req, res) => {
     try {
-        const { roomNumber, hostelNumber, subject, description, complaintType, department } = req.body;
+        const { roomNumber, hostelNumber, subject, description, complaintType, department, alertId } = req.body;
         const { _id: userId, role, name: userName } = req.user;
 
         if (!subject || !description) {
@@ -109,6 +109,7 @@ const createComplaint = async (req, res) => {
             department:    department   || '',
             subject,
             description,
+            alertId: alertId || '',
             status:        'pending',
             assignedToRole: approverRole,
             visibleToRoles,

@@ -2,6 +2,8 @@ require('dotenv').config(); // ✅ Must be first — loads env vars before any m
 require('./config/validateEnv'); // ✅ Crash immediately if required env vars are missing
 
 const { startCleanupWorkers } = require('./Controllers/ComplaintController');
+const iotConnection = require('./IoT/db');
+const { startSimulator } = require('./IoT/SensorController');
 
 const express = require('express');
 const bodyParser = require('body-parser');
@@ -85,6 +87,8 @@ mongoose.connection.once('open', () => {
     seedAdmin();
     startCleanupWorkers(); // ← complaint timing cleanup (reject window + auto-delete)
 });
+
+iotConnection.once('connected', startSimulator);
 
 app.listen(PORT, () => {
     console.log(`Server is running on ${PORT}`);

@@ -15,7 +15,7 @@ function RefreshHandler(setIsAuthenticated) {
         navigate('/home',{replace:false});
       }
     }
-  },[location,navigation,setIsAuthenticated])
+  },[location,navigate,setIsAuthenticated])
   return (
     null
   )

@@ -37,6 +37,9 @@ function RoomGrid({ rooms, sensor, unit, gasMode = false, error }) {
           unit={unit}
           gasMode={gasMode}
           updatedAt={data.updatedAt ?? null}
+          devices={data.devices ?? []}
+          threshold={data[`${sensor}Threshold`]}
+          isOnline={data.isOnline}
         />
       ))}
     </div>

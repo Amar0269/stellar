@@ -6,8 +6,6 @@ import {
   createRoutesFromElements,
   Route,
   RouterProvider,
-  Navigate,
-  useLocation
 } from 'react-router-dom'
 import './index.css'
 import Home from './components/Home/Home.jsx'
@@ -25,13 +23,9 @@ import Login from './components/Pages/Login.jsx'
 import Signup from './components/Pages/Signup.jsx'
 import Complaints from './components/Pages/Complaints.jsx'
 import AdminPanel from './components/Pages/AdminPanel.jsx'
-
-function ProtectedRoute({ children }) {
-  const token = localStorage.getItem("token");
-  const location = useLocation();
-
-  return token ? children : <Navigate to="/login" replace state={{ from: location }} />;
-}
+import Devices from './components/Pages/Devices.jsx'
+import Alerts from './components/Pages/Alerts.jsx'
+import ProtectedRoute from './components/ProtectedRoute.jsx'
 
 const router = createBrowserRouter(
   createRoutesFromElements(
@@ -54,6 +48,8 @@ const router = createBrowserRouter(
         <Route path='humidity' element={<Humidity />} />
         <Route path='dustbin' element={<Dustbin />} />
         <Route path='complaints' element={<Complaints />} />
+        <Route path='alerts' element={<Alerts />} />
+        <Route path='devices' element={<Devices />} />
         <Route path='admin' element={<AdminPanel />} />
       </Route>
       <Route path='login' element={<Login />} />

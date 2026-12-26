@@ -37,7 +37,7 @@ function Login() {
       } else {
         handleError(message);
       }
-    } catch (err) {
+    } catch {
       handleError('An unexpected error occurred.');
     }
   };

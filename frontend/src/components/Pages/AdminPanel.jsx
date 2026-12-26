@@ -66,7 +66,6 @@ function AdminPanel() {
   useEffect(() => {
     if (role !== 'admin') return;
     fetchPending();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [role]);
 
   const fetchPending = async () => {

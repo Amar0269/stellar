@@ -46,6 +46,12 @@ const ComplaintSchema = new mongoose.Schema(
             trim: true,
             maxlength: 2000,
         },
+        alertId: {
+            type: String,
+            default: '',
+            trim: true,
+            maxlength: 100,
+        },
 
         /**
          * Status lifecycle:
